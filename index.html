@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SugarCRM · Customer Journeys</title>
+<style>
+  :root{
+    --bg-outer:#c9c9cc;
+    --bg-page:#e9e9ec;
+    --panel:#f3f3f5;
+    --panel-light:#f8f8fa;
+    --card:#ffffff;
+    --card-soft:#fbfbfc;
+    --ink:#16161a;
+    --ink-soft:#6b6b74;
+    --ink-faint:#9a9aa3;
+    --line:#e2e2e7;
+    --line-soft:#ececef;
+    --blue:#7fa6e8;
+    --blue-soft:#dbe6fb;
+    --blue-deep:#5b85d6;
+    --red:#e07a72;
+    --red-soft:#fadbd8;
+    --black:#161618;
+    --shadow: 0 30px 60px -20px rgba(20,20,30,0.25);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+    background:var(--bg-outer);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 16px;
+  }
+
+  /* ===== Browser chrome shell ===== */
+  .browser{
+    width:100%;
+    max-width:1480px;
+    background:var(--bg-page);
+    border-radius:18px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .browser-bar{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    padding:14px 22px;
+    background:var(--bg-page);
+  }
+  .traffic{display:flex; gap:9px; flex:0 0 auto;}
+  .traffic span{width:13px;height:13px;border-radius:50%; display:inline-block;}
+  .traffic .r{background:#ec6a5e;}
+  .traffic .y{background:#1f1f22; opacity:0.85;}
+  .traffic .g{background:#3dba54;}
+  .browser-icons{display:flex; gap:14px; color:#54545c; flex:0 0 auto;}
+  .browser-icons svg{width:17px;height:17px; display:block;}
+  .url-wrap{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .url-pill{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#fbfbfc;
+    border-radius:20px;
+    padding:8px 18px;
+    min-width:320px;
+    max-width:460px;
+    width:100%;
+    color:#3c3c44;
+    font-size:13.5px;
+  }
+  .url-pill svg{width:13px;height:13px; flex:0 0 auto; opacity:0.65;}
+  .url-pill .url-text{color:#3a5fc0; text-decoration:underline; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .url-pill .reload{margin-left:auto; opacity:0.55;}
+
+  /* ===== App shell ===== */
+  .app{
+    display:flex;
+    background:var(--bg-page);
+    min-height:760px;
+  }
+
+  /* ----- Left rail ----- */
+  .rail{
+    width:62px;
+    flex:0 0 62px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:22px 0 18px;
+    gap:18px;
+  }
+  .rail-btn{
+    width:38px;height:38px;border-radius:50%;
+    background:#fbfbfc;
+    display:flex;align-items:center;justify-content:center;
+    color:#5a5a63;
+    position:relative;
+    flex:0 0 auto;
+  }
+  .rail-btn svg{width:16px;height:16px;}
+  .rail-btn .dot{
+    position:absolute; top:-2px; right:-2px;
+    width:8px;height:8px;border-radius:50%;
+    background:var(--red);
+    border:1.5px solid var(--bg-page);
+  }
+  .rail-spacer{flex:1;}
+  .rail-bottom{display:flex; flex-direction:column; gap:14px; align-items:center;}
+  .rail-bottom .rail-btn.theme-dark{background:var(--black); color:#fff;}
+
+  /* ----- Main content ----- */
+  .main{
+    flex:1;
+    min-width:0;
+    padding:24px 32px 32px 8px;
+  }
+
+  /* Top nav */
+  .topnav{
+    display:flex;
+    align-items:center;
+    gap:34px;
+    margin-bottom:30px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:21px;
+    font-weight:800;
+    color:var(--ink);
+    letter-spacing:-0.02em;
+    margin-right:8px;
+  }
+  .brand svg{width:22px;height:22px;}
+  .navlinks{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex:1;
+  }
+  .navlinks a{
+    text-decoration:none;
+    color:#5c5c66;
+    font-size:14.5px;
+    font-weight:500;
+    padding:11px 18px;
+    border-radius:22px;
+    white-space:nowrap;
+  }
+  .navlinks a.active{
+    background:var(--black);
+    color:#fff;
+    font-weight:600;
+  }
+  .nav-icons{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .nav-icons .circle-btn{
+    width:42px;height:42px;border-radius:50%;
+    background:#fbfbfc;
+    display:flex;align-items:center;justify-content:center;
+    color:#54545c;
+    position:relative;
+  }
+  .nav-icons .circle-btn svg{width:17px;height:17px;}
+  .nav-icons .circle-btn .dot{
+    position:absolute; top:6px; right:8px;
+    width:7px;height:7px;border-radius:50%;
+    background:var(--red);
+  }
+  .avatar-user{
+    width:42px;height:42px;border-radius:50%;
+    object-fit:cover;
+    border:2px solid #fff;
+  }
+
+  /* Page title */
+  .page-title{
+    font-size:30px;
+    font-weight:800;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+    margin:0 0 18px 0;
+  }
+
+  /* Journey panel (big card) */
+  .journey-panel{
+    background:var(--panel);
+    border-radius:24px;
+    padding:24px 26px 28px;
+    margin-bottom:18px;
+  }
+
+  .journey-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    margin-bottom:22px;
+    gap:20px;
+  }
+  .journey-head h2{
+    font-size:19px;
+    font-weight:700;
+    color:var(--ink);
+    margin:6px 0 0 0;
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+
+  .avatar-stack{
+    display:flex;
+    align-items:flex-end;
+    gap:0;
+    flex:1;
+    justify-content:center;
+    padding-top:2px;
+  }
+  .avatar-stack-item{
+    position:relative;
+    margin-left:-10px;
+  }
+  .avatar-stack-item:first-child{margin-left:0;}
+  .avatar-stack-item img{
+    width:54px;height:54px;border-radius:50%;
+    object-fit:cover;
+    border:3px solid var(--panel);
+    display:block;
+  }
+  .avatar-stack-item.plus{
+    width:54px;height:54px;border-radius:50%;
+    background:#fbfbfc;
+    border:3px solid var(--panel);
+    display:flex;align-items:center;justify-content:center;
+    color:#8a8a93;
+  }
+  .avatar-stack-item.plus svg{width:16px;height:16px;}
+  .badge-count{
+    position:absolute;
+    bottom:-4px; right:6px;
+    min-width:20px; height:20px;
+    border-radius:50%;
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--panel);
+    padding:0 2px;
+  }
+  .badge-count.blue{background:var(--blue-deep);}
+  .badge-count.red{background:#dd5e54;}
+
+  .head-actions{
+    display:flex;
+    gap:10px;
+    flex:0 0 auto;
+  }
+  .icon-btn{
+    width:42px;height:42px;border-radius:50%;
+    background:#fbfbfc;
+    display:flex;align-items:center;justify-content:center;
+    color:#54545c;
+  }
+  .icon-btn svg{width:16px;height:16px;}
+
+  /* Columns area */
+  .journey-cols{
+    display:grid;
+    grid-template-columns: 1.55fr 1.55fr 1.55fr 1.3fr;
+    gap:0;
+    position:relative;
+  }
+
+  .col{
+    position:relative;
+    padding:0 14px;
+  }
+  .col-card{
+    background:var(--card);
+    border-radius:20px;
+    padding:16px;
+    min-height:430px;
+    position:relative;
+    z-index:2;
+  }
+  .col-label{
+    text-align:center;
+    color:#7a7a83;
+    font-size:14px;
+    font-weight:500;
+    margin-top:16px;
+  }
+
+  /* generic row item */
+  .row-item{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:13px 6px;
+    position:relative;
+  }
+  .row-avatar{
+    width:38px;height:38px;border-radius:50%;
+    object-fit:cover;
+    flex:0 0 auto;
+    margin-top:1px;
+  }
+  .row-avatar.plus{
+    background:#f1f1f4;
+    display:flex;align-items:center;justify-content:center;
+    color:#9b9ba3;
+  }
+  .row-avatar.plus svg{width:13px;height:13px;}
+  .row-text{
+    flex:1;
+    min-width:0;
+    font-size:13.5px;
+    line-height:1.35;
+    color:#3a3a42;
+  }
+  .row-text.bold{font-weight:700; color:#1c1c20;}
+  .row-trail{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:2px;
+  }
+  .check-icon{color:#8aa9e3;}
+  .check-icon svg{width:16px;height:16px;}
+  .cal-chip{
+    width:30px;height:30px;border-radius:50%;
+    border:1.4px solid #e3e6ee;
+    display:flex;align-items:center;justify-content:center;
+    color:#9aa6c4;
+  }
+  .cal-chip svg{width:13px;height:13px;}
+  .dots-icon{color:#b6b6be; font-size:18px; line-height:1; padding:0 2px; letter-spacing:1px;}
+
+  .divider-line{
+    height:1px;
+    background:var(--line);
+    margin:2px 6px 0;
+  }
+
+  /* Connector svg overlay between columns */
+  .connectors{
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  /* Last column: tasks grid */
+  .tasks-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+  }
+  .task-tile{
+    border-radius:16px;
+    padding:16px 14px;
+    font-size:13.5px;
+    font-weight:600;
+    color:#3a3a42;
+    line-height:1.3;
+    min-height:78px;
+    display:flex;
+    align-items:flex-start;
+  }
+  .task-tile.light{background:#fbfbfc;}
+  .task-tile.dark{
+    background:var(--black);
+    color:#fff;
+    font-weight:600;
+    position:relative;
+  }
+
+  /* the curved arrow connecting Estimate Resolution Time -> Request Processing */
+  .arrow-curve{
+    position:absolute;
+    pointer-events:none;
+    z-index:3;
+  }
+
+  /* Bottom row: two panels */
+  .bottom-row{
+    display:grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap:18px;
+  }
+  .panel{
+    background:var(--panel);
+    border-radius:24px;
+    padding:22px 24px 20px;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .panel-head h3{
+    font-size:18px;
+    font-weight:700;
+    color:var(--ink);
+    margin:0;
+  }
+  .panel-head .head-actions .icon-btn{width:38px;height:38px;}
+  .panel-head .head-actions .icon-btn svg{width:14px;height:14px;}
+
+  /* Table */
+  table.journey-table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  table.journey-table thead th{
+    text-align:left;
+    font-size:13px;
+    font-weight:600;
+    color:#8c8c95;
+    padding:8px 6px 12px;
+    border-bottom:1px solid var(--line);
+  }
+  table.journey-table tbody td{
+    padding:13px 6px;
+    font-size:13.5px;
+    color:#34343c;
+    vertical-align:middle;
+  }
+  table.journey-table tbody tr td:first-child{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .star-ico{color:#cfcfd6; flex:0 0 auto;}
+  .star-ico svg{width:15px;height:15px;}
+  .star-ico.filled{color:#1a1a1e;}
+  .pill{
+    display:inline-block;
+    padding:5px 14px;
+    border-radius:14px;
+    font-size:12.5px;
+    font-weight:600;
+  }
+  .pill.executed{background:var(--blue-soft); color:#4a6fc4;}
+  .pill.scheduled{background:var(--red-soft); color:#c95b51;}
+
+  /* Donut chart panel */
+  .donuts{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:18px;
+  }
+  .donut-card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    height:230px;
+    overflow:hidden;
+  }
+  .donut-number{
+    position:absolute;
+    top:18px; left:24px;
+    font-size:22px;
+    font-weight:700;
+    color:#1c1c20;
+    z-index:2;
+  }
+  .donut-label{
+    position:absolute;
+    bottom:34px;
+    font-size:13.5px;
+    font-weight:600;
+    color:#fff;
+    z-index:2;
+  }
+  .donut-svg{
+    position:absolute;
+    bottom:-90px;
+    left:50%;
+    transform:translateX(-50%);
+  }
+
+  /* Scrollable inner shadow hint for table truncation */
+  .table-fade-row td{ color:#c7c7cf; }
+
+  @media (max-width: 1100px){
+    .journey-cols{grid-template-columns: 1fr 1fr; gap:18px;}
+    .bottom-row{grid-template-columns: 1fr;}
+    .navlinks{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="browser">
+  <!-- Browser chrome -->
+  <div class="browser-bar">
+    <div class="traffic">
+      <span class="r"></span><span class="y"></span><span class="g"></span>
+    </div>
+    <div class="browser-icons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 18 9 12 15 6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="url-wrap">
+      <div class="url-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="url-text">https://www.sugarcrm.com/</span>
+        <svg class="reload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15A9 9 0 1 1 18 5.64L23 10"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- App body -->
+  <div class="app">
+
+    <!-- Left rail -->
+    <div class="rail">
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><line x1="8.2" y1="7.2" x2="15.8" y2="11"/><line x1="8.2" y1="16.8" x2="15.8" y2="13"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16V4h12"/><polyline points="20 8 20 20 8 20"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.6 5.8 21 7 14 2 9.3 9 8.5"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+      <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 3.9 2.3 18a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.4"/></svg><span class="dot"></span></div>
+      <div class="rail-spacer"></div>
+      <div class="rail-bottom">
+        <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></div>
+        <div class="rail-btn theme-dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/><line x1="4.2" y1="4.2" x2="6" y2="6"/><line x1="18" y1="18" x2="19.8" y2="19.8"/><line x1="1.5" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22.5" y2="12"/><line x1="4.2" y1="19.8" x2="6" y2="18"/><line x1="18" y1="6" x2="19.8" y2="4.2"/></svg></div>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- Top nav -->
+      <div class="topnav">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z"/><path d="M3 13.5 12 9l9 4.5-9 4.5-9-4.5Z" opacity="0.55"/></svg>
+          sugarcrm
+        </div>
+        <div class="navlinks">
+          <a href="#">Relationship</a>
+          <a href="#">Opportunities</a>
+          <a href="#">Leads</a>
+          <a href="#">Calendar</a>
+          <a href="#" class="active">Cases</a>
+          <a href="#">Reports</a>
+          <a href="#">Quotes</a>
+        </div>
+        <div class="nav-icons">
+          <div class="circle-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg></div>
+          <div class="circle-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span class="dot"></span></div>
+          <div class="circle-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 3.9 2.3 18a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.4"/></svg><span class="dot"></span></div>
+          <img class="avatar-user" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VlZjBmMycvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2U4Yjg5NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZThiODk0JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2U4Yjg5NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNlOGI4OTQnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U4Yjg5NCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U4Yjg5NCcvPjxwYXRoIGQ9J001OCA4NSBRNTUgNDAgMTAwIDM4IFExNDUgNDAgMTQyIDg1IFExNDIgNjAgMTAwIDU4IFE1OCA2MCA1OCA4NSBaJyBmaWxsPScjM2EyYTFkJy8+PHBhdGggZD0nTTU4IDgwIFE1NiA5NSA2MCAxMDUgTDYyIDgwIFonIGZpbGw9JyMzYTJhMWQnLz48cGF0aCBkPSdNMTQyIDgwIFExNDQgOTUgMTQwIDEwNSBMMTM4IDgwIFonIGZpbGw9JyMzYTJhMWQnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMzYTJhMWQnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjM2EyYTFkJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2Q2YTY4Micgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48Y2lyY2xlIGN4PSc4NCcgY3k9JzkyJyByPScxMScgZmlsbD0nbm9uZScgc3Ryb2tlPScjM2EzYTQyJyBzdHJva2Utd2lkdGg9JzIuMicvPjxjaXJjbGUgY3g9JzExNicgY3k9JzkyJyByPScxMScgZmlsbD0nbm9uZScgc3Ryb2tlPScjM2EzYTQyJyBzdHJva2Utd2lkdGg9JzIuMicvPjxsaW5lIHgxPSc5NScgeTE9JzkxJyB4Mj0nMTA1JyB5Mj0nOTEnIHN0cm9rZT0nIzNhM2E0Micgc3Ryb2tlLXdpZHRoPScyLjInLz48L3N2Zz4=" alt="User avatar">
+        </div>
+      </div>
+
+      <h1 class="page-title">Customer Journeys</h1>
+
+      <!-- Journey board -->
+      <div class="journey-panel">
+        <div class="journey-head">
+          <h2>New Case Managment</h2>
+
+          <div class="avatar-stack">
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2YzZWVlOScvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2YwY2JhMycvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZjBjYmEzJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2YwY2JhMycvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNmMGNiYTMnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2YwY2JhMycvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2YwY2JhMycvPjxwYXRoIGQ9J001NSA2MCBRNTIgMzUgMTAwIDMzIFExNDggMzUgMTQ1IDYwIFExNTAgMTEwIDE0MCAxNTAgUTEzOCAxMDAgMTMwIDkwIFExMzIgNjAgMTAwIDU2IFE2OCA2MCA3MCA5MCBRNjIgMTAwIDYwIDE1MCBRNTAgMTEwIDU1IDYwIFonIGZpbGw9JyM1YzNhMjInLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyM1YzNhMjInIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjNWMzYTIyJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2RlYjk5MScgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48L3N2Zz4=" alt=""><span class="badge-count blue">2</span></div>
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VmZWFlNicvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2Q5OWU3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZDk5ZTc0JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2Q5OWU3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNkOTllNzQnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5OWU3NCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5OWU3NCcvPjxjaXJjbGUgY3g9JzY1JyBjeT0nNTUnIHI9JzEyJyBmaWxsPScjMWYxODEyJy8+PGNpcmNsZSBjeD0nNzgnIGN5PSc0Micgcj0nMTMnIGZpbGw9JyMxZjE4MTInLz48Y2lyY2xlIGN4PSc5NScgY3k9JzM4JyByPScxNCcgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzExMicgY3k9JzQwJyByPScxMycgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzEyOCcgY3k9JzQ4JyByPScxMycgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzEzOCcgY3k9JzYyJyByPScxMScgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzYwJyBjeT0nNzAnIHI9JzEwJyBmaWxsPScjMWYxODEyJy8+PGNpcmNsZSBjeD0nMTQyJyBjeT0nNzUnIHI9JzEwJyBmaWxsPScjMWYxODEyJy8+PHBhdGggZD0nTTc2IDg0IFE4NCA3OSA5MiA4Mycgc3Ryb2tlPScjMWYxODEyJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMDggODMgUTExNiA3OSAxMjQgODQnIHN0cm9rZT0nIzFmMTgxMicgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48ZWxsaXBzZSBjeD0nODQnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nMTE2JyBjeT0nOTInIHJ4PSc0LjInIHJ5PSc1JyBmaWxsPScjMmIyMTE4Jy8+PGVsbGlwc2UgY3g9Jzg1LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PGVsbGlwc2UgY3g9JzExNy4zJyBjeT0nOTAuNScgcng9JzEuMScgcnk9JzEuMycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nMC44NScvPjxwYXRoIGQ9J005OSA5NSBROTcgMTA1IDk1IDExMCBRMTAwIDExMyAxMDUgMTEwJyBzdHJva2U9JyNjNzhjNjInIHN0cm9rZS13aWR0aD0nMicgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTg2IDEyMiBRMTAwIDEzMCAxMTQgMTIyJyBzdHJva2U9JyM4YTVhNGEnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+" alt=""><span class="badge-count blue">3</span></div>
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2U5ZTZmMCcvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2NhYTA3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjY2FhMDc0JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2NhYTA3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNjYWEwNzQnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2NhYTA3NCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2NhYTA3NCcvPjxwYXRoIGQ9J001NSA2MCBRNTIgMzUgMTAwIDMzIFExNDggMzUgMTQ1IDYwIFExNTAgMTEwIDE0MCAxNTAgUTEzOCAxMDAgMTMwIDkwIFExMzIgNjAgMTAwIDU2IFE2OCA2MCA3MCA5MCBRNjIgMTAwIDYwIDE1MCBRNTAgMTEwIDU1IDYwIFonIGZpbGw9JyMyNDFiMTQnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMyNDFiMTQnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjMjQxYjE0JyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2I4OGU2Micgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48L3N2Zz4=" alt=""></div>
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2YxZTlkZicvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2UzYmQ5NicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZTNiZDk2JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2UzYmQ5NicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNlM2JkOTYnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2UzYmQ5NicvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2UzYmQ5NicvPjxwYXRoIGQ9J001OCA4NSBRNTUgNDAgMTAwIDM4IFExNDUgNDAgMTQyIDg1IFExNDIgNjAgMTAwIDU4IFE1OCA2MCA1OCA4NSBaJyBmaWxsPScjYTg1YzJlJy8+PHBhdGggZD0nTTU4IDgwIFE1NiA5NSA2MCAxMDUgTDYyIDgwIFonIGZpbGw9JyNhODVjMmUnLz48cGF0aCBkPSdNMTQyIDgwIFExNDQgOTUgMTQwIDEwNSBMMTM4IDgwIFonIGZpbGw9JyNhODVjMmUnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyNhODVjMmUnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjYTg1YzJlJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2QxYWI4NCcgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNNjIgMTAwIFE2MCAxMzAgODAgMTM4IFExMDAgMTQ0IDEyMCAxMzggUTE0MCAxMzAgMTM4IDEwMCBRMTM4IDExOCAxMjggMTIyIFExMzIgMTA4IDEyNCAxMDQgUTEyNiAxMTYgMTE2IDEyMiBRMTIwIDEwOCAxMTAgMTA2IEwxMDAgMTA2IEw5MCAxMDYgUTgwIDEwOCA4NCAxMjIgUTc0IDExNiA3NiAxMDQgUTY4IDEwOCA3MiAxMjIgUTYyIDExOCA2MiAxMDAgWicgZmlsbD0nI2E4NWMyZScgb3BhY2l0eT0nMC45MicvPjwvc3ZnPg==" alt=""><span class="badge-count red">2</span></div>
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2U4ZWNlZicvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2Q5YTg3ZicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZDlhODdmJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2Q5YTg3ZicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNkOWE4N2YnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5YTg3ZicvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5YTg3ZicvPjxwYXRoIGQ9J002MCA4MCBRNTggNjAgNzAgNTAnIHN0cm9rZT0nIzJiMjAxOCcgc3Ryb2tlLXdpZHRoPScwJyBmaWxsPSdub25lJy8+PHBhdGggZD0nTTc2IDg0IFE4NCA3OSA5MiA4Mycgc3Ryb2tlPScjMmIyMDE4JyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMDggODMgUTExNiA3OSAxMjQgODQnIHN0cm9rZT0nIzJiMjAxOCcgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48ZWxsaXBzZSBjeD0nODQnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nMTE2JyBjeT0nOTInIHJ4PSc0LjInIHJ5PSc1JyBmaWxsPScjMmIyMTE4Jy8+PGVsbGlwc2UgY3g9Jzg1LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PGVsbGlwc2UgY3g9JzExNy4zJyBjeT0nOTAuNScgcng9JzEuMScgcnk9JzEuMycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nMC44NScvPjxwYXRoIGQ9J005OSA5NSBROTcgMTA1IDk1IDExMCBRMTAwIDExMyAxMDUgMTEwJyBzdHJva2U9JyNjNzk2NmQnIHN0cm9rZS13aWR0aD0nMicgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTg2IDEyMiBRMTAwIDEzMCAxMTQgMTIyJyBzdHJva2U9JyM4YTVhNGEnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTY0IDEwMiBRNjIgMTI2IDg0IDEzNiBRMTAwIDE0MCAxMTYgMTM2IFExMzggMTI2IDEzNiAxMDIgUTEzOCAxMTYgMTI4IDEyMiBRMTIwIDEzMiAxMDAgMTM0IFE4MCAxMzIgNzIgMTIyIFE2MiAxMTYgNjQgMTAyIFonIGZpbGw9JyMyYjIwMTgnIG9wYWNpdHk9JzAuMTgnLz48L3N2Zz4=" alt=""><span class="badge-count red">1</span></div>
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VlZjBlZScvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2VmZDJhZCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZWZkMmFkJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2VmZDJhZCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNlZmQyYWQnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2VmZDJhZCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2VmZDJhZCcvPjxwYXRoIGQ9J001OCA4OCBRNTQgMzggMTAyIDM2IFExNDggNDAgMTQwIDc1IFExMjAgNTUgMTAwIDU2IFE3MCA1OCA2MiA3OCBRNTggODIgNTggODggWicgZmlsbD0nIzZiNGEyZicvPjxwYXRoIGQ9J003NiA4NCBRODQgNzkgOTIgODMnIHN0cm9rZT0nIzZiNGEyZicgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNMTA4IDgzIFExMTYgNzkgMTI0IDg0JyBzdHJva2U9JyM2YjRhMmYnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PGVsbGlwc2UgY3g9Jzg0JyBjeT0nOTInIHJ4PSc0LjInIHJ5PSc1JyBmaWxsPScjMmIyMTE4Jy8+PGVsbGlwc2UgY3g9JzExNicgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PSc4NS4zJyBjeT0nOTAuNScgcng9JzEuMScgcnk9JzEuMycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nMC44NScvPjxlbGxpcHNlIGN4PScxMTcuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48cGF0aCBkPSdNOTkgOTUgUTk3IDEwNSA5NSAxMTAgUTEwMCAxMTMgMTA1IDExMCcgc3Ryb2tlPScjZGRjMDliJyBzdHJva2Utd2lkdGg9JzInIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J004NiAxMjIgUTEwMCAxMzAgMTE0IDEyMicgc3Ryb2tlPScjOGE1YTRhJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J002MiAxMDAgUTYwIDEzMCA4MCAxMzggUTEwMCAxNDQgMTIwIDEzOCBRMTQwIDEzMCAxMzggMTAwIFExMzggMTE4IDEyOCAxMjIgUTEzMiAxMDggMTI0IDEwNCBRMTI2IDExNiAxMTYgMTIyIFExMjAgMTA4IDExMCAxMDYgTDEwMCAxMDYgTDkwIDEwNiBRODAgMTA4IDg0IDEyMiBRNzQgMTE2IDc2IDEwNCBRNjggMTA4IDcyIDEyMiBRNjIgMTE4IDYyIDEwMCBaJyBmaWxsPScjNmI0YTJmJyBvcGFjaXR5PScwLjkyJy8+PC9zdmc+" alt=""></div>
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VjZThlMycvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2M3OTU2OScvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjYzc5NTY5JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2M3OTU2OScvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNjNzk1NjknLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2M3OTU2OScvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2M3OTU2OScvPjxwYXRoIGQ9J001OCA4NSBRNTUgNDAgMTAwIDM4IFExNDUgNDAgMTQyIDg1IFExNDIgNjAgMTAwIDU4IFE1OCA2MCA1OCA4NSBaJyBmaWxsPScjMWQxNzEyJy8+PHBhdGggZD0nTTU4IDgwIFE1NiA5NSA2MCAxMDUgTDYyIDgwIFonIGZpbGw9JyMxZDE3MTInLz48cGF0aCBkPSdNMTQyIDgwIFExNDQgOTUgMTQwIDEwNSBMMTM4IDgwIFonIGZpbGw9JyMxZDE3MTInLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMxZDE3MTInIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjMWQxNzEyJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2I1ODM1Nycgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNNjQgMTAyIFE2MiAxMjYgODQgMTM2IFExMDAgMTQwIDExNiAxMzYgUTEzOCAxMjYgMTM2IDEwMiBRMTM4IDExNiAxMjggMTIyIFExMjAgMTMyIDEwMCAxMzQgUTgwIDEzMiA3MiAxMjIgUTYyIDExNiA2NCAxMDIgWicgZmlsbD0nIzFkMTcxMicgb3BhY2l0eT0nMC4xOCcvPjwvc3ZnPg==" alt=""><span class="badge-count red">1</span></div>
+            <div class="avatar-stack-item plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+            <div class="avatar-stack-item"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VlZjBmMycvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2U2YzM5ZScvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZTZjMzllJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2U2YzM5ZScvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNlNmMzOWUnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U2YzM5ZScvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U2YzM5ZScvPjxwYXRoIGQ9J001OCA4NSBRNTUgNDAgMTAwIDM4IFExNDUgNDAgMTQyIDg1IFExNDIgNjAgMTAwIDU4IFE1OCA2MCA1OCA4NSBaJyBmaWxsPScjM2QyYzFjJy8+PHBhdGggZD0nTTU4IDgwIFE1NiA5NSA2MCAxMDUgTDYyIDgwIFonIGZpbGw9JyMzZDJjMWMnLz48cGF0aCBkPSdNMTQyIDgwIFExNDQgOTUgMTQwIDEwNSBMMTM4IDgwIFonIGZpbGw9JyMzZDJjMWMnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMzZDJjMWMnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjM2QyYzFjJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2Q0YjE4Yycgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48Y2lyY2xlIGN4PSc4NCcgY3k9JzkyJyByPScxMScgZmlsbD0nbm9uZScgc3Ryb2tlPScjM2EzYTQyJyBzdHJva2Utd2lkdGg9JzIuMicvPjxjaXJjbGUgY3g9JzExNicgY3k9JzkyJyByPScxMScgZmlsbD0nbm9uZScgc3Ryb2tlPScjM2EzYTQyJyBzdHJva2Utd2lkdGg9JzIuMicvPjxsaW5lIHgxPSc5NScgeTE9JzkxJyB4Mj0nMTA1JyB5Mj0nOTEnIHN0cm9rZT0nIzNhM2E0Micgc3Ryb2tlLXdpZHRoPScyLjInLz48L3N2Zz4=" alt=""></div>
+          </div>
+
+          <div class="head-actions">
+            <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+            <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><polyline points="7 9 12 4 17 9"/><line x1="12" y1="4" x2="12" y2="15"/></svg></div>
+            <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+          </div>
+        </div>
+
+        <!-- Columns -->
+        <div class="journey-cols">
+
+          <!-- Connector overlay -->
+          <svg class="connectors" viewBox="0 0 1180 470" preserveAspectRatio="none">
+            <!-- col1 -> col2 (blue, top fan into Identify Issue rows) -->
+            <path d="M 300 100 C 335 100, 320 90, 358 92" fill="none" stroke="#aebde0" stroke-width="1.5"/>
+            <path d="M 300 100 C 335 100, 320 140, 358 142" fill="none" stroke="#aebde0" stroke-width="1.5"/>
+            <path d="M 300 100 C 335 100, 320 190, 358 192" fill="none" stroke="#aebde0" stroke-width="1.5"/>
+            <!-- col1 -> col2 (red, into Allocate to Resolution Team) -->
+            <path d="M 300 320 C 335 320, 320 240, 358 242" fill="none" stroke="#e3a8a3" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+            <!-- col2 -> col3 (blue, top fan into "Estimate Resolution Time") -->
+            <path d="M 655 92 C 678 92, 668 290, 705 292" fill="none" stroke="#aebde0" stroke-width="1.5"/>
+            <path d="M 655 142 C 678 142, 668 292, 705 294" fill="none" stroke="#aebde0" stroke-width="1.5"/>
+            <path d="M 655 192 C 678 192, 668 294, 705 296" fill="none" stroke="#aebde0" stroke-width="1.5"/>
+            <!-- col2 -> col3 (red dashed, into Advise Customer rows) -->
+            <path d="M 655 242 C 678 242, 668 340, 705 342" fill="none" stroke="#e3a8a3" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <path d="M 655 290 C 678 290, 668 388, 705 390" fill="none" stroke="#e3a8a3" stroke-width="1.5" stroke-dasharray="4 4"/>
+          </svg>
+
+          <!-- Column 1: Case Allocation -->
+          <div class="col">
+            <div class="col-card">
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2YwZTllOScvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2YzZDljMCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZjNkOWMwJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2YzZDljMCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNmM2Q5YzAnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2YzZDljMCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2YzZDljMCcvPjxwYXRoIGQ9J001NSA2MCBRNTIgMzUgMTAwIDMzIFExNDggMzUgMTQ1IDYwIFExNTAgMTEwIDE0MCAxNTAgUTEzOCAxMDAgMTMwIDkwIFExMzIgNjAgMTAwIDU2IFE2OCA2MCA3MCA5MCBRNjIgMTAwIDYwIDE1MCBRNTAgMTEwIDU1IDYwIFonIGZpbGw9JyMyNDFiMTQnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMyNDFiMTQnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjMjQxYjE0JyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2UxYzdhZScgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48L3N2Zz4=" alt="">
+                <div class="row-text" style="align-self:center; opacity:0;">spacer</div>
+                <div class="row-trail">
+                  <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="3 9 7 13 11 7"/><polyline points="10 9 14 13 21 5"/></svg></span>
+                  <span class="cal-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></span>
+                </div>
+              </div>
+              <div style="padding:0 6px 18px;">
+                <div class="row-text" style="font-size:14px; color:#28282e;">Allocate Case to User!</div>
+              </div>
+
+              <div class="divider-line" style="margin:6px 6px 6px;"></div>
+
+              <div class="row-item" style="padding-top:18px;">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2U5ZWVmMCcvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2RmYWU4YScvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZGZhZThhJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2RmYWU4YScvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNkZmFlOGEnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2RmYWU4YScvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2RmYWU4YScvPjxwYXRoIGQ9J001OCA4MiBRNTUgNDIgMTAwIDQwIFExNDUgNDIgMTQyIDgyIFExNDIgNTggMTAwIDU2IFE1OCA1OCA1OCA4MiBaJyBmaWxsPScjNWE0NjMyJy8+PGNpcmNsZSBjeD0nMTAwJyBjeT0nMzInIHI9JzE0JyBmaWxsPScjNWE0NjMyJy8+PHBhdGggZD0nTTc2IDg0IFE4NCA3OSA5MiA4Mycgc3Ryb2tlPScjNWE0NjMyJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMDggODMgUTExNiA3OSAxMjQgODQnIHN0cm9rZT0nIzVhNDYzMicgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48ZWxsaXBzZSBjeD0nODQnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nMTE2JyBjeT0nOTInIHJ4PSc0LjInIHJ5PSc1JyBmaWxsPScjMmIyMTE4Jy8+PGVsbGlwc2UgY3g9Jzg1LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PGVsbGlwc2UgY3g9JzExNy4zJyBjeT0nOTAuNScgcng9JzEuMScgcnk9JzEuMycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nMC44NScvPjxwYXRoIGQ9J005OSA5NSBROTcgMTA1IDk1IDExMCBRMTAwIDExMyAxMDUgMTEwJyBzdHJva2U9JyNjZDljNzgnIHN0cm9rZS13aWR0aD0nMicgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTg2IDEyMiBRMTAwIDEzMCAxMTQgMTIyJyBzdHJva2U9JyM4YTVhNGEnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+" alt="">
+                <div class="row-text" style="align-self:center; opacity:0;">spacer</div>
+                <div class="row-trail">
+                  <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="3 9 7 13 11 7"/><polyline points="10 9 14 13 21 5"/></svg></span>
+                  <span class="cal-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></span>
+                </div>
+              </div>
+              <div style="padding:0 6px;">
+                <div class="row-text" style="font-size:14px; color:#28282e;">Acknowledge Case receipt to customer!</div>
+              </div>
+            </div>
+            <div class="col-label">Casw Allocation</div>
+          </div>
+
+          <!-- Column 2: Issue Identification -->
+          <div class="col">
+            <div class="col-card">
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VjZWFlNicvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2U4YzlhOCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZThjOWE4JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2U4YzlhOCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNlOGM5YTgnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U4YzlhOCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U4YzlhOCcvPjxwYXRoIGQ9J001OCA4NSBRNTUgNDAgMTAwIDM4IFExNDUgNDAgMTQyIDg1IFExNDIgNjAgMTAwIDU4IFE1OCA2MCA1OCA4NSBaJyBmaWxsPScjMmIyMDE4Jy8+PHBhdGggZD0nTTU4IDgwIFE1NiA5NSA2MCAxMDUgTDYyIDgwIFonIGZpbGw9JyMyYjIwMTgnLz48cGF0aCBkPSdNMTQyIDgwIFExNDQgOTUgMTQwIDEwNSBMMTM4IDgwIFonIGZpbGw9JyMyYjIwMTgnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMyYjIwMTgnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjMmIyMDE4JyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2Q2Yjc5Nicgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODggMTEzIFExMDAgMTE4IDExMiAxMTMgUTEwOCAxMTcgMTAwIDExNyBROTIgMTE3IDg4IDExMyBaJyBmaWxsPScjMmIyMDE4Jy8+PC9zdmc+" alt="">
+                <div class="row-text">Identify Issue<br>Category</div>
+                <div class="row-trail">
+                  <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="3 9 7 13 11 7"/><polyline points="10 9 14 13 21 5"/></svg></span>
+                  <span class="cal-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></span>
+                </div>
+              </div>
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VlZjBmMycvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2U4Yjg5NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZThiODk0JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2U4Yjg5NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNlOGI4OTQnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U4Yjg5NCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2U4Yjg5NCcvPjxwYXRoIGQ9J001OCA4NSBRNTUgNDAgMTAwIDM4IFExNDUgNDAgMTQyIDg1IFExNDIgNjAgMTAwIDU4IFE1OCA2MCA1OCA4NSBaJyBmaWxsPScjM2EyYTFkJy8+PHBhdGggZD0nTTU4IDgwIFE1NiA5NSA2MCAxMDUgTDYyIDgwIFonIGZpbGw9JyMzYTJhMWQnLz48cGF0aCBkPSdNMTQyIDgwIFExNDQgOTUgMTQwIDEwNSBMMTM4IDgwIFonIGZpbGw9JyMzYTJhMWQnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMzYTJhMWQnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjM2EyYTFkJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2Q2YTY4Micgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48Y2lyY2xlIGN4PSc4NCcgY3k9JzkyJyByPScxMScgZmlsbD0nbm9uZScgc3Ryb2tlPScjM2EzYTQyJyBzdHJva2Utd2lkdGg9JzIuMicvPjxjaXJjbGUgY3g9JzExNicgY3k9JzkyJyByPScxMScgZmlsbD0nbm9uZScgc3Ryb2tlPScjM2EzYTQyJyBzdHJva2Utd2lkdGg9JzIuMicvPjxsaW5lIHgxPSc5NScgeTE9JzkxJyB4Mj0nMTA1JyB5Mj0nOTEnIHN0cm9rZT0nIzNhM2E0Micgc3Ryb2tlLXdpZHRoPScyLjInLz48L3N2Zz4=" alt="">
+                <div class="row-text">Identify Issue<br>Severity</div>
+                <div class="row-trail">
+                  <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="3 9 7 13 11 7"/><polyline points="10 9 14 13 21 5"/></svg></span>
+                  <span class="cal-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></span>
+                </div>
+              </div>
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2YzZWVlOScvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2YwY2JhMycvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZjBjYmEzJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2YwY2JhMycvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNmMGNiYTMnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2YwY2JhMycvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2YwY2JhMycvPjxwYXRoIGQ9J001NSA2MCBRNTIgMzUgMTAwIDMzIFExNDggMzUgMTQ1IDYwIFExNTAgMTEwIDE0MCAxNTAgUTEzOCAxMDAgMTMwIDkwIFExMzIgNjAgMTAwIDU2IFE2OCA2MCA3MCA5MCBRNjIgMTAwIDYwIDE1MCBRNTAgMTEwIDU1IDYwIFonIGZpbGw9JyM1YzNhMjInLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyM1YzNhMjInIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjNWMzYTIyJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2RlYjk5MScgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48L3N2Zz4=" alt="">
+                <div class="row-text">Identify Issue<br>Impact</div>
+                <div class="row-trail">
+                  <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="3 9 7 13 11 7"/><polyline points="10 9 14 13 21 5"/></svg></span>
+                  <span class="cal-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></span>
+                </div>
+              </div>
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2VmZWFlNicvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2Q5OWU3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZDk5ZTc0JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2Q5OWU3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNkOTllNzQnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5OWU3NCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5OWU3NCcvPjxjaXJjbGUgY3g9JzY1JyBjeT0nNTUnIHI9JzEyJyBmaWxsPScjMWYxODEyJy8+PGNpcmNsZSBjeD0nNzgnIGN5PSc0Micgcj0nMTMnIGZpbGw9JyMxZjE4MTInLz48Y2lyY2xlIGN4PSc5NScgY3k9JzM4JyByPScxNCcgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzExMicgY3k9JzQwJyByPScxMycgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzEyOCcgY3k9JzQ4JyByPScxMycgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzEzOCcgY3k9JzYyJyByPScxMScgZmlsbD0nIzFmMTgxMicvPjxjaXJjbGUgY3g9JzYwJyBjeT0nNzAnIHI9JzEwJyBmaWxsPScjMWYxODEyJy8+PGNpcmNsZSBjeD0nMTQyJyBjeT0nNzUnIHI9JzEwJyBmaWxsPScjMWYxODEyJy8+PHBhdGggZD0nTTc2IDg0IFE4NCA3OSA5MiA4Mycgc3Ryb2tlPScjMWYxODEyJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMDggODMgUTExNiA3OSAxMjQgODQnIHN0cm9rZT0nIzFmMTgxMicgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48ZWxsaXBzZSBjeD0nODQnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nMTE2JyBjeT0nOTInIHJ4PSc0LjInIHJ5PSc1JyBmaWxsPScjMmIyMTE4Jy8+PGVsbGlwc2UgY3g9Jzg1LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PGVsbGlwc2UgY3g9JzExNy4zJyBjeT0nOTAuNScgcng9JzEuMScgcnk9JzEuMycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nMC44NScvPjxwYXRoIGQ9J005OSA5NSBROTcgMTA1IDk1IDExMCBRMTAwIDExMyAxMDUgMTEwJyBzdHJva2U9JyNjNzhjNjInIHN0cm9rZS13aWR0aD0nMicgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTg2IDEyMiBRMTAwIDEzMCAxMTQgMTIyJyBzdHJva2U9JyM4YTVhNGEnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+" alt="">
+                <div class="row-text bold">Allocate to<br>Resolution Team</div>
+                <div class="row-trail"><span class="dots-icon">⋯</span></div>
+              </div>
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2U5ZTZmMCcvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2NhYTA3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjY2FhMDc0JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2NhYTA3NCcvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNjYWEwNzQnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2NhYTA3NCcvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2NhYTA3NCcvPjxwYXRoIGQ9J001NSA2MCBRNTIgMzUgMTAwIDMzIFExNDggMzUgMTQ1IDYwIFExNTAgMTEwIDE0MCAxNTAgUTEzOCAxMDAgMTMwIDkwIFExMzIgNjAgMTAwIDU2IFE2OCA2MCA3MCA5MCBRNjIgMTAwIDYwIDE1MCBRNTAgMTEwIDU1IDYwIFonIGZpbGw9JyMyNDFiMTQnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyMyNDFiMTQnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjMjQxYjE0JyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2I4OGU2Micgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48L3N2Zz4=" alt="">
+                <div class="row-text bold">Advise Customer<br>of Resolution estimate</div>
+                <div class="row-trail"><span class="dots-icon">⋯</span></div>
+              </div>
+            </div>
+            <div class="col-label">Issue Identification</div>
+          </div>
+
+          <!-- Column 3: Technical Resolution -->
+          <div class="col">
+            <div class="col-card">
+              <div class="row-item">
+                <div class="row-avatar plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+                <div class="row-text">Identify Issue<br>Dependencies</div>
+                <div class="row-trail"></div>
+              </div>
+              <div class="row-item">
+                <div class="row-avatar plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+                <div class="row-text">Identify Issue<br>Resolution</div>
+                <div class="row-trail"></div>
+              </div>
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2YxZTlkZicvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2UzYmQ5NicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZTNiZDk2JyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2UzYmQ5NicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNlM2JkOTYnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2UzYmQ5NicvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2UzYmQ5NicvPjxwYXRoIGQ9J001OCA4NSBRNTUgNDAgMTAwIDM4IFExNDUgNDAgMTQyIDg1IFExNDIgNjAgMTAwIDU4IFE1OCA2MCA1OCA4NSBaJyBmaWxsPScjYTg1YzJlJy8+PHBhdGggZD0nTTU4IDgwIFE1NiA5NSA2MCAxMDUgTDYyIDgwIFonIGZpbGw9JyNhODVjMmUnLz48cGF0aCBkPSdNMTQyIDgwIFExNDQgOTUgMTQwIDEwNSBMMTM4IDgwIFonIGZpbGw9JyNhODVjMmUnLz48cGF0aCBkPSdNNzYgODQgUTg0IDc5IDkyIDgzJyBzdHJva2U9JyNhODVjMmUnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTEwOCA4MyBRMTE2IDc5IDEyNCA4NCcgc3Ryb2tlPScjYTg1YzJlJyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxlbGxpcHNlIGN4PSc4NCcgY3k9JzkyJyByeD0nNC4yJyByeT0nNScgZmlsbD0nIzJiMjExOCcvPjxlbGxpcHNlIGN4PScxMTYnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nODUuMycgY3k9JzkwLjUnIHJ4PScxLjEnIHJ5PScxLjMnIGZpbGw9JyNmZmYnIG9wYWNpdHk9JzAuODUnLz48ZWxsaXBzZSBjeD0nMTE3LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PHBhdGggZD0nTTk5IDk1IFE5NyAxMDUgOTUgMTEwIFExMDAgMTEzIDEwNSAxMTAnIHN0cm9rZT0nI2QxYWI4NCcgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNODYgMTIyIFExMDAgMTMwIDExNCAxMjInIHN0cm9rZT0nIzhhNWE0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48cGF0aCBkPSdNNjIgMTAwIFE2MCAxMzAgODAgMTM4IFExMDAgMTQ0IDEyMCAxMzggUTE0MCAxMzAgMTM4IDEwMCBRMTM4IDExOCAxMjggMTIyIFExMzIgMTA4IDEyNCAxMDQgUTEyNiAxMTYgMTE2IDEyMiBRMTIwIDEwOCAxMTAgMTA2IEwxMDAgMTA2IEw5MCAxMDYgUTgwIDEwOCA4NCAxMjIgUTc0IDExNiA3NiAxMDQgUTY4IDEwOCA3MiAxMjIgUTYyIDExOCA2MiAxMDAgWicgZmlsbD0nI2E4NWMyZScgb3BhY2l0eT0nMC45MicvPjwvc3ZnPg==" alt="">
+                <div class="row-text bold">Estimate<br>Resolution Time</div>
+                <div class="row-trail"><span class="dots-icon">⋯</span></div>
+              </div>
+              <div class="row-item">
+                <img class="row-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMjAwJz48cmVjdCB3aWR0aD0nMjAwJyBoZWlnaHQ9JzIwMCcgZmlsbD0nI2U4ZWNlZicvPjxwYXRoIGQ9J003MCAyMDAgVjE2MCBRNzAgMTQ1IDg1IDE0MCBMMTE1IDE0MCBRMTMwIDE0NSAxMzAgMTYwIFYyMDAgWicgZmlsbD0nI2Q5YTg3ZicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PScyMDUnIHJ4PSc2Micgcnk9JzMwJyBmaWxsPScjZDlhODdmJyBvcGFjaXR5PScwLjAnLz48cGF0aCBkPSdNMzAgMjAwIFEzNSAxNjUgNjAgMTUyIEwxNDAgMTUyIFExNjUgMTY1IDE3MCAyMDAgWicgZmlsbD0nIzNkNDQ1MScvPjxyZWN0IHg9Jzg2JyB5PScxMjgnIHdpZHRoPScyOCcgaGVpZ2h0PScyOCcgZmlsbD0nI2Q5YTg3ZicvPjxlbGxpcHNlIGN4PScxMDAnIGN5PSc5NScgcng9JzQyJyByeT0nNDgnIGZpbGw9JyNkOWE4N2YnLz48ZWxsaXBzZSBjeD0nNTgnIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5YTg3ZicvPjxlbGxpcHNlIGN4PScxNDInIGN5PSc5OCcgcng9JzcnIHJ5PScxMScgZmlsbD0nI2Q5YTg3ZicvPjxwYXRoIGQ9J002MCA4MCBRNTggNjAgNzAgNTAnIHN0cm9rZT0nIzJiMjAxOCcgc3Ryb2tlLXdpZHRoPScwJyBmaWxsPSdub25lJy8+PHBhdGggZD0nTTc2IDg0IFE4NCA3OSA5MiA4Mycgc3Ryb2tlPScjMmIyMDE4JyBzdHJva2Utd2lkdGg9JzMnIGZpbGw9J25vbmUnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxwYXRoIGQ9J00xMDggODMgUTExNiA3OSAxMjQgODQnIHN0cm9rZT0nIzJiMjAxOCcgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBzdHJva2UtbGluZWNhcD0ncm91bmQnLz48ZWxsaXBzZSBjeD0nODQnIGN5PSc5Micgcng9JzQuMicgcnk9JzUnIGZpbGw9JyMyYjIxMTgnLz48ZWxsaXBzZSBjeD0nMTE2JyBjeT0nOTInIHJ4PSc0LjInIHJ5PSc1JyBmaWxsPScjMmIyMTE4Jy8+PGVsbGlwc2UgY3g9Jzg1LjMnIGN5PSc5MC41JyByeD0nMS4xJyByeT0nMS4zJyBmaWxsPScjZmZmJyBvcGFjaXR5PScwLjg1Jy8+PGVsbGlwc2UgY3g9JzExNy4zJyBjeT0nOTAuNScgcng9JzEuMScgcnk9JzEuMycgZmlsbD0nI2ZmZicgb3BhY2l0eT0nMC44NScvPjxwYXRoIGQ9J005OSA5NSBROTcgMTA1IDk1IDExMCBRMTAwIDExMyAxMDUgMTEwJyBzdHJva2U9JyNjNzk2NmQnIHN0cm9rZS13aWR0aD0nMicgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTg2IDEyMiBRMTAwIDEzMCAxMTQgMTIyJyBzdHJva2U9JyM4YTVhNGEnIHN0cm9rZS13aWR0aD0nMycgZmlsbD0nbm9uZScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHBhdGggZD0nTTY0IDEwMiBRNjIgMTI2IDg0IDEzNiBRMTAwIDE0MCAxMTYgMTM2IFExMzggMTI2IDEzNiAxMDIgUTEzOCAxMTYgMTI4IDEyMiBRMTIwIDEzMiAxMDAgMTM0IFE4MCAxMzIgNzIgMTIyIFE2MiAxMTYgNjQgMTAyIFonIGZpbGw9JyMyYjIwMTgnIG9wYWNpdHk9JzAuMTgnLz48L3N2Zz4=" alt="">
+                <div class="row-text bold">Advise Customer<br>of Resolution Estimate</div>
+                <div class="row-trail"><span class="dots-icon">⋯</span></div>
+              </div>
+              <div class="row-item">
+                <div class="row-avatar plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+                <div class="row-text bold">Advise Customer<br>Issue Resolved</div>
+                <div class="row-trail"></div>
+              </div>
+            </div>
+            <div class="col-label">Technical Resolution</div>
+          </div>
+
+          <!-- Column 4: New Tasks -->
+          <div class="col" style="position:relative;">
+            <div class="arrow-curve" style="left:-26px; top:48px;">
+              <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                <path d="M5 50 C 10 20, 30 10, 50 12" stroke="#161618" stroke-width="2" fill="none"/>
+                <polygon points="42,6 53,12 44,18" fill="#161618"/>
+              </svg>
+            </div>
+            <div class="tasks-grid">
+              <div class="task-tile dark">Request<br>Processing</div>
+              <div class="task-tile light">Problem<br>Resolution</div>
+              <div class="task-tile light">Customer<br>Communication</div>
+              <div class="task-tile light">Testing and<br>Verification</div>
+              <div class="task-tile light">Customer<br>Notification</div>
+              <div class="task-tile light">Customer<br>Satisfaction</div>
+            </div>
+            <div class="col-label">New Tasks</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom row -->
+      <div class="bottom-row">
+
+        <!-- Suggested Knowledge -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Suggested Knowledge</h3>
+            <div class="head-actions">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><polyline points="7 9 12 4 17 9"/><line x1="12" y1="4" x2="12" y2="15"/></svg></div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+            </div>
+          </div>
+          <table class="journey-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Starus</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Assigned User</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="star-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 9.5 17 14 18.2 21 12 17.6 5.8 21 7 14 2 9.5 9 9"/></svg></span>Design Sprint</td>
+                <td><span class="pill executed">Executed</span></td>
+                <td>2023-09-30 01:12</td>
+                <td>2023-10-01 01:11</td>
+                <td>Sam Frank</td>
+              </tr>
+              <tr>
+                <td><span class="star-ico filled"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15 9 22 9.5 17 14 18.2 21 12 17.6 5.8 21 7 14 2 9.5 9 9"/></svg></span>Meeting Lead</td>
+                <td><span class="pill scheduled">Scheduled</span></td>
+                <td>2023-10-01 7:41</td>
+                <td>2023-10-01 9:41</td>
+                <td>Nikki Olay</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Support Ticket Journey -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Support Ticket Journey</h3>
+            <div class="head-actions">
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><polyline points="7 9 12 4 17 9"/><line x1="12" y1="4" x2="12" y2="15"/></svg></div>
+              <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+            </div>
+          </div>
+          <div class="donuts">
+            <div class="donut-card">
+              <div class="donut-number">5</div>
+              <svg class="donut-svg" width="220" height="220" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="95" fill="none" stroke="#aac0ea" stroke-width="30"/>
+              </svg>
+              <div class="donut-label">Executed</div>
+            </div>
+            <div class="donut-card">
+              <div class="donut-number">7</div>
+              <svg class="donut-svg" width="220" height="220" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="95" fill="none" stroke="#df8079" stroke-width="30"/>
+              </svg>
+              <div class="donut-label">Active</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
